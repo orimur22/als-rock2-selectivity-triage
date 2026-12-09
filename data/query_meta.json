@@ -1,0 +1,10 @@
+{
+  "source": "Papyrus 05.7++ (DOI: 10.5281/zenodo.13787634)",
+  "extraction_date": "2026-12-09",
+  "rock2_uniprot": "O75116",
+  "rock1_uniprot": "Q13464",
+  "n_rock2": 2412,
+  "n_rock1": 940,
+  "n_paired": 366,
+  "n_paired_rock2_selective_10x": 19
+}
