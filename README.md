@@ -46,7 +46,25 @@ Inspecting the human `ROCK2` kinase domain co-crystallized with a potent selecti
 - **Core ATP Hinge & Gatekeeper (`MET169` `3.16 Å`, `GLU170` `3.01 Å`, `TYR171`, `MET172` `2.82 Å`)** and **Catalytic `LYS121` (`2.73 Å`) / DFG `ASP232` (`3.33 Å`)** are **100% conserved** between `ROCK2` and `ROCK1`.
 - **`ROCK2` selectivity** therefore cannot rely on a simple gatekeeper mutation; it exploits subtle conformational differences in the **P-loop roof (`ILE98`, `PHE103` `3.20 Å`)** and **C-terminal hydrophobic clamp (`PHE384` `3.50 Å`)**—explaining why 2D fingerprints interpolate selectivity In-Domain ($\rho = 0.531$) but cannot extrapolate across unrelated scaffolds ($\rho = 0.176$).
 
-## 5. Wet-Lab Falsification Plan (What Would Prove or Disprove These Hits?)
+## 5. Wet-Lab Shrink Funnel (`112` → `Top 8` Diverse Candidates, `wetlab_shrink_funnel.py`)
+
+Applying four additional translational filters—calibrated directly against the co-crystallized `7JNT` selective inhibitor **`VFA`** (`Shape_Tanimoto_3D = 0.444`, `1` clash, `MET172 = 2.80 Å`) and negative control **`Atorvastatin`** (`8` severe clashes at `1.06 Å`)—narrows `112` strictly novel analogs down to **`8` diverse, zero-clash wet-lab candidates**:
+
+- **Funnel attrition:** `112` (novel AD-gated) $\rightarrow$ **`65`** (`ROCK2 ≥ 7.5`, $\Delta \ge 0.60$) $\rightarrow$ **`63`** (`0` curated reactivity alerts) $\rightarrow$ **`32`** (`ESOL LogS ≥ -5.0`, `≤ 1` basic aliphatic amine) $\rightarrow$ **`22`** (`7JNT` 3D fit: `≤ 1` clash, `Shape ≥ 0.40`, `MET172 ≤ 3.5 Å`) $\rightarrow$ **`Top 8`** diverse candidates spanning `SEL_SCAFFOLD_2`, `SEL_SCAFFOLD_3`, and `SEL_SCAFFOLD_4` (**all 8 with `0` severe 3D clashes and `2.84–2.96 Å` `MET172` hinge geometry**).
+- **2FA Verification (`8/8` passed):** Independent RDKit re-check confirmed `0` filter violations and `0` Papyrus duplicates; **`Safety44` AD caveat:** only `0–1 / 34` Safety44 targets were In-Domain (`hERG` is `OUT_OF_DOMAIN`).
+
+| Rank | Candidate | Scaffold / Edit | Pred `R2` / $\Delta$ | `TPSA` / `ESOL` | 3D Shape / Clashes / `MET172` | `SA` | `Safety44` In-AD |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| 1 | **`SEL_SCAFFOLD_3_aza_swap_186`** | S3 / `cH→n` | 7.52 / +0.72 | 86.2 / **-4.16** | **0.613** / **0** / 2.92 Å | 3.12 | 0 / 34 |
+| 2 | **`SEL_SCAFFOLD_2_aza_swap_150`** | S2 / `cH→n` | 7.58 / **+0.95** | **73.3** / -4.54 | 0.432 / **0** / 2.92 Å | **2.82** | 1 / 34 |
+| 3 | **`SEL_SCAFFOLD_2_aza_swap_149`** | S2 / `cH→n` | 7.70 / **+0.90** | **73.3** / -4.54 | 0.434 / **0** / 2.91 Å | 2.93 | 1 / 34 |
+| 4 | **`SEL_SCAFFOLD_3_aza_swap_188`** | S3 / `cH→n` | 7.56 / +0.74 | 86.2 / **-4.16** | 0.473 / **0** / 2.96 Å | 3.05 | 1 / 34 |
+| 5 | **`SEL_SCAFFOLD_3_H_to_F_160`** | S3 / `H→F` | **7.85** / +0.73 | **73.3** / -4.72 | 0.499 / **0** / 2.89 Å | 3.03 | 1 / 34 |
+| 6 | **`SEL_SCAFFOLD_2_aza_swap_153`** | S2 / `cH→n` | 7.59 / +0.74 | **73.3** / -4.54 | 0.438 / **0** / 2.90 Å | 2.92 | 1 / 34 |
+| 7 | **`SEL_SCAFFOLD_3_H_to_CH3_176`** | S3 / `+CH3` | 7.63 / +0.81 | **73.3** / -4.80 | 0.459 / **0** / 2.90 Å | 3.00 | 0 / 34 |
+| 8 | **`SEL_SCAFFOLD_4_aza_swap_225`** | S4 / `cH→n` | 7.62 / +0.72 | 76.6 / -4.65 | 0.458 / **0** / **2.84 Å** | 2.95 | 0 / 34 |
+
+## 6. Wet-Lab Falsification Plan (What Would Prove or Disprove These Hits?)
 
 Computational rankings are hypotheses, never proof. To falsify or confirm the top 5 rescue candidates:
 1. **Biochemical selectivity:** Paired human recombinant `ROCK2` & `ROCK1` $K_i$ / $IC_{50}$ assays (at matched $K_m$ ATP concentration) — falsified if `ROCK2` $IC_{50} > 100\text{ nM}$ or `ROCK1/ROCK2` selectivity $< 10\times$.

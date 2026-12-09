@@ -1,0 +1,23 @@
+{
+  "vfa_3d_positive_control": {
+    "Shape_Tanimoto_3D": 0.444,
+    "O3A_Score": 0.33,
+    "Severe_Clashes_lt_2p2A": 1,
+    "Min_Pocket_Dist_A": 1.9,
+    "Hinge_MET172_Dist_A": 2.8
+  },
+  "atorvastatin_3d_negative_control": {
+    "Shape_Tanimoto_3D": 0.363,
+    "O3A_Score": 0.68,
+    "Severe_Clashes_lt_2p2A": 8,
+    "Min_Pocket_Dist_A": 1.06,
+    "Hinge_MET172_Dist_A": 99.0
+  },
+  "n_start": 112,
+  "n_after_pot_sel": 65,
+  "n_after_zero_alerts": 63,
+  "n_after_esol_basic": 32,
+  "n_after_3d_7jnt": 22,
+  "n_final_diverse_top": 8,
+  "top_safety44_median_in_ad": 1.0
+}
