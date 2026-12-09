@@ -4,13 +4,13 @@
     "Paired_Delta_direct": 0.0005
   },
   "shortlist_audit": {
-    "n_shortlist": 115,
-    "n_valid": 115,
-    "n_unique_inchikeys": 115,
+    "n_shortlist": 112,
+    "n_valid": 112,
+    "n_unique_inchikeys": 112,
     "n_violations": 0,
-    "n_already_in_papyrus": 3,
+    "n_already_in_papyrus": 0,
     "n_novel_analogs": 112,
-    "n_hinge_preserved": 115,
+    "n_hinge_preserved": 112,
     "top15_3d_valid": 15,
     "median_safety44_in_ad_top10": 1.0
   }

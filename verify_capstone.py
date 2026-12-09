@@ -79,8 +79,8 @@ def check_2_positive_and_negative_controls(rock_models, safety_bundle, annotate_
 
 
 def check_3_independent_filter_and_novelty_audit() -> dict:
-    print("\n=== CHECK 3: INDEPENDENT RE-VERIFICATION OF ALL 115 SHORTLIST CANDIDATES ===")
     short = pd.read_csv(DATA_DIR / "top_als_rescue_shortlist.csv")
+    print(f"\n=== CHECK 3: INDEPENDENT RE-VERIFICATION OF ALL {len(short)} SHORTLIST CANDIDATES ===")
     r2 = pd.read_csv(DATA_DIR / "rock2_curated.csv")
     known_conns = set(r2["connectivity"])
 

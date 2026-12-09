@@ -269,11 +269,18 @@ def main() -> None:
     analog_recs = generate_rescue_analogs(seed_list)
     print(f"\nGenerated {len(analog_recs):,} single-point CNS lead-rescue analogs across {len(seed_list)} anchors...", flush=True)
     analog_df = score_molecules(analog_recs, rock_models, safety_bundle, annotate_alerts)
+    # Exclude exact matches already present in Papyrus ROCK2 (14-char InChIKey connectivity)
+    _, _, _, _, rock2_conns = rock_models["r2"]
+    analog_df["connectivity"] = [
+        Chem.MolToInchiKey(Chem.MolFromSmiles(s)).split("-")[0] for s in analog_df["SMILES"]
+    ]
+    analog_df["novel_vs_papyrus_rock2"] = ~analog_df["connectivity"].isin(rock2_conns)
     analog_df.to_csv(DATA_DIR / "lead_rescue_analogs_scored.csv", index=False)
 
-    # Top BBB-passing, In-Domain, Safety44-clean rescue candidates
+    # Top strictly novel, BBB-passing, In-Domain, Safety44-clean rescue candidates
     shortlist = analog_df[
-        (analog_df["ROCK2_AD"] == "IN_DOMAIN")
+        (analog_df["novel_vs_papyrus_rock2"])
+        & (analog_df["ROCK2_AD"] == "IN_DOMAIN")
         & (analog_df["Sel_AD"] == "IN_DOMAIN")
         & (analog_df["BBB_Pass"])
         & (analog_df["Safety44_HighRisk_Alerts"] == 0)
@@ -281,8 +288,26 @@ def main() -> None:
     ].sort_values("ALS_MPO_Score", ascending=False)
     shortlist.to_csv(DATA_DIR / "top_als_rescue_shortlist.csv", index=False)
 
-    print(f"\nStrict AD-gated + BBB-passing + Safety44-clean rescue candidates: {len(shortlist)} / {len(analog_df)}")
-    print("\nTop 10 Prioritized ALS ROCK2-Selective CNS Rescue Candidates:")
+    # Built-in 2FA Post-Filter Double-Check Verification
+    from rdkit.Chem import Descriptors, Lipinski
+    recheck_iks = set()
+    for r in shortlist.itertuples(index=False):
+        m = Chem.MolFromSmiles(r.SMILES)
+        assert m is not None, f"2FA FAIL: invalid SMILES {r.name}"
+        ik = Chem.MolToInchiKey(m)
+        assert ik not in recheck_iks, f"2FA FAIL: duplicate InChIKey {r.name}"
+        recheck_iks.add(ik)
+        assert ik.split("-")[0] not in rock2_conns, f"2FA FAIL: Papyrus duplicate leaked {r.name}"
+        mw, clogp, tpsa, hbd = Descriptors.MolWt(m), Descriptors.MolLogP(m), Descriptors.TPSA(m), Lipinski.NumHDonors(m)
+        assert mw <= 450.0 and tpsa < 90.0 and 1.0 <= clogp <= 4.5 and hbd <= 3, f"2FA FAIL: BBB violation on {r.name}"
+        assert r.SA_Score <= 4.5 and r.Safety44_HighRisk_Alerts == 0, f"2FA FAIL: SA/Safety violation on {r.name}"
+        assert r.ROCK2_AD == "IN_DOMAIN" and r.Sel_AD == "IN_DOMAIN", f"2FA FAIL: AD violation on {r.name}"
+    print(f"2FA POST-FILTER DOUBLE-CHECK PASSED: {len(shortlist)}/{len(shortlist)} strictly novel, unique, 0 filter violations.", flush=True)
+    print(f"  (Caveat: median OpenSafety44 In-Domain targets on top 10 = {shortlist.head(10)['Safety44_InAD_Targets'].median():.0f} / 34)", flush=True)
+
+    n_papyrus_dups = int((~analog_df["novel_vs_papyrus_rock2"]).sum())
+    print(f"\nStrict AD-gated + novel + BBB-passing + Safety44-clean rescue candidates: {len(shortlist)} / {len(analog_df)} ({n_papyrus_dups} total Papyrus duplicates excluded)")
+    print("\nTop 10 Prioritized Novel ALS ROCK2-Selective CNS Rescue Candidates:")
     print(shortlist[["name", "parent_anchor", "edit_type", "pred_ROCK2_pChEMBL", "pred_Delta_ROCK2_ROCK1", "MW", "TPSA", "HBD", "CNS_Desirability", "SA_Score", "Safety44_HighRisk_Alerts", "n_reactivity_alerts", "ALS_MPO_Score"]].head(10).to_string(index=False))
 
     triage_summary = {
@@ -290,7 +315,8 @@ def main() -> None:
         "n_approved_drugs_in_rock2_ad": int(len(in_ad_rep)),
         "pct_approved_drugs_in_rock2_ad": round(float(100 * len(in_ad_rep) / len(rep_df)), 2),
         "n_rescue_analogs_generated": int(len(analog_df)),
-        "n_rescue_shortlist_strict": int(len(shortlist)),
+        "n_rescue_papyrus_duplicates": n_papyrus_dups,
+        "n_rescue_shortlist_strict_novel": int(len(shortlist)),
         "belumosudil_mpo": float(anchor_df.loc[anchor_df["name"] == "BELUMOSUDIL", "ALS_MPO_Score"].iloc[0]),
         "belumosudil_tpsa": float(anchor_df.loc[anchor_df["name"] == "BELUMOSUDIL", "TPSA"].iloc[0]),
         "belumosudil_bbb": bool(anchor_df.loc[anchor_df["name"] == "BELUMOSUDIL", "BBB_Pass"].iloc[0]),
