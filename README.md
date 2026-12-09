@@ -68,5 +68,12 @@ Requires `../mini_project_03_open_safety44/models/opensafety44_bundle.joblib` fo
 ## 7. Limitations
 
 - **2D ML selectivity cannot model 3D loop flexibility or water networks:** Direct `Delta_pChEMBL` predictions are reliable only In-Domain (`max Tanimoto >= 0.40`); final analog ranking should be followed by **3D co-folding / FEP** before synthesis.
+- **Safety44 abstention is not proof of safety:** Independent verification ([verify_capstone.py](verify_capstone.py)) confirmed `0` high-risk In-Domain `OpenSafety44` alerts on the top 10 rescue candidates, **but only `1 / 34` Safety44 targets was In-Domain (`hERG`/`KCNH2` was `OUT_OF_DOMAIN`)**—meaning `33 / 34` off-targets remain unverified computationally and require wet-lab `SafetyScreen44` + hERG patch-clamp assays.
 - **No P-gp efflux model:** `TPSA < 90 Å²` and `HBD <= 3` are strong passive-BBB proxies but do not guarantee escape from active P-gp efflux (`MDCK-MDR1` required).
 - **Small paired selectivity set (`N = 366`, only `19` $\ge 10\times$ selective):** Limits Temporal generalization ($\rho = -0.275$) and reinforces why experimental counter-assays remain mandatory.
+
+## 8. Independent Verification Audit (`verify_capstone.py`)
+
+- **Y-Scrambling Permutation Null:** Shuffling labels collapses Bemis–Murcko Scaffold Spearman $\rho$ from `+0.758` $\rightarrow$ **`+0.039`** (`ROCK2`) and from `+0.568` $\rightarrow$ **`+0.0005`** (`Paired Selectivity`), ruling out random-noise fitting.
+- **Positive vs. Negative Drug Controls:** **`5 / 5`** known ROCK inhibitors (`Y-27632`, `Fasudil`, `Ripasudil`, `Belumosudil`, `Netarsudil`) pass `IN_DOMAIN`; **`10 / 10`** unrelated approved drugs (`Aspirin`, `Metformin`, `Caffeine`, `Ibuprofen`, `Acetaminophen`, `Omeprazole`, `Warfarin`, `Morphine`, `Penicillin G`, `Atorvastatin`) are rejected as `OUT_OF_DOMAIN` (`max Tanimoto = 0.13–0.31`).
+- **Shortlist Integrity:** `115 / 115` valid RDKit structures, `115 / 115` unique `InChIKey`s, `0` filter violations, `112 / 115` genuinely novel analogs (`3` already present in Papyrus `ROCK2`), `115 / 115` retain the aromatic hinge-binding nitrogen (`MET172`), and `15 / 15` top hits embed into valid 3D `ETKDGv3 + MMFF94` geometries.
